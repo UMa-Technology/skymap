@@ -11,6 +11,12 @@
     style="position: absolute; inset: 0; pointer-events: none;"
   >
     <div
+      v-if="cropBox"
+      :style="cropBox.style"
+    >
+      <span :style="cropBox.labelStyle">{{ cropBox.label }}</span>
+    </div>
+    <div
       v-for="tile in drawn"
       :key="tile.key"
       :style="tile.style"
@@ -21,6 +27,24 @@
       @pointerup="onUp"
       @pointercancel="onCancel"
     >
+      <!-- 边线用 SVG 画：CSS 虚线边框在旋转的合成层上、宽高是小数像素时 WebKit 会整条边漏画，随天空漂移忽有忽无 -->
+      <svg
+        :width="tile.bw"
+        :height="tile.bh"
+        style="position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none;"
+      >
+        <rect
+          :x="tile.stroke.width / 2"
+          :y="tile.stroke.width / 2"
+          :width="Math.max(0, tile.bw - tile.stroke.width)"
+          :height="Math.max(0, tile.bh - tile.stroke.width)"
+          :rx="tile.stroke.radius"
+          fill="none"
+          :stroke="tile.stroke.color"
+          :stroke-width="tile.stroke.width"
+          :stroke-dasharray="tile.stroke.dash"
+        />
+      </svg>
       <svg
         v-if="tile.kind === 'disabled'"
         :width="iconSize(tile)"
@@ -86,7 +110,7 @@ import FramingRing from './framing-ring.vue'
 import { mosaicSkyOffset, tangentPlaneToRaDec } from './mosaic-math'
 import {
   gridCoord, screenFromView, viewFromScreen, screenDeltaToGrid, pressMode, tileHittable,
-  fitScale, normalizeTile, LONG_PRESS_MS
+  fitScale, normalizeTile, tileGridRotation, largestCoveredRect, LONG_PRESS_MS
 } from './mosaic-layout-math'
 
 const D2R = Math.PI / 180
@@ -112,6 +136,12 @@ export default {
       tileEdit: false,
       ring: false,
       ringRadius: null,
+      // 不对齐画法（无旋转器）：每格按同一个相机角度画；crop = 画被格子完全盖住的最大矩形
+      aligned: true,
+      crop: false,
+      cropBox: null,
+      cropSig: '',
+      cropUnit: null,
       colors: { ...DEFAULT_COLORS },
       // 渲染结果（每帧刷新）
       drawn: [],
@@ -173,6 +203,8 @@ export default {
       this.editing = cfg.editing !== false
       this.tileEdit = cfg.tileEdit === true
       this.ring = cfg.ring === true
+      this.aligned = cfg.aligned !== false
+      this.crop = cfg.crop === true
       this.ringRadius = Number(cfg.ringRadius) > 0 ? Number(cfg.ringRadius) : null
       this.colors = { ...DEFAULT_COLORS, ...(cfg.colors || {}) }
       this.fitPending = cfg.fit === true
@@ -186,6 +218,7 @@ export default {
       this.tooSmall = false
       this.visible = false
       this.drawn = []
+      this.cropBox = null
       this.ring = false
       this.stopLoop()
     },
@@ -232,6 +265,58 @@ export default {
       if (this.animId) cancelAnimationFrame(this.animId)
       this.animId = null
     },
+    // 裁剪范围：启用格换到网格坐标系（锚点为原点、反转网格屏幕角）求最大全覆盖矩形，再转回屏幕画
+    cropStyle (out, a, tileW, tileH) {
+      const r = -this.rotation * D2R
+      const c = Math.cos(r)
+      const s = Math.sin(r)
+      const rects = out.filter(t => t.kind === 'enabled').map(t => {
+        const dx = t.x - a[0]
+        const dy = t.y - a[1]
+        return { cx: dx * c - dy * s, cy: dx * s + dy * c, w: t.w, h: t.h, rot: t.rotation - this.rotation }
+      })
+      // 有启用格没投影出来（在视线背后）时范围不完整，不画
+      if (rects.length !== this.tiles.filter(t => t.enabled && t.state !== 'slot').length) return null
+      // 每帧都会进来；栅格化不便宜，格子相对位置没变就沿用上一次的结果（按格宽归一，缩放不影响）
+      const sig = rects.map(q => `${(q.cx / tileW).toFixed(3)},${(q.cy / tileW).toFixed(3)},${q.rot.toFixed(2)}`).join(';') +
+        `|${(tileH / tileW).toFixed(4)}`
+      if (sig !== this.cropSig) {
+        const unit = largestCoveredRect(rects.map(q => ({ cx: q.cx / tileW, cy: q.cy / tileW, w: 1, h: tileH / tileW, rot: q.rot })))
+        this.cropSig = sig
+        this.cropUnit = unit
+      }
+      if (!this.cropUnit) return null
+      const u = this.cropUnit
+      const box = { x: u.x * tileW, y: u.y * tileW, w: u.w * tileW, h: u.h * tileW }
+      // 网格在屏幕上倒过来时（北朝下）标签跟着翻回来，仍贴在看上去的下边
+      const flip = Math.cos(this.rotation * D2R) < 0
+      return {
+        label: `${(box.w / tileW * this.fovX).toFixed(1)}° × ${(box.h / tileH * this.fovY).toFixed(1)}°`,
+        style: {
+          position: 'absolute',
+          left: a[0] + 'px',
+          top: a[1] + 'px',
+          width: box.w + 'px',
+          height: box.h + 'px',
+          transformOrigin: '0 0',
+          transform: `rotate(${this.rotation}deg) translate(${box.x}px, ${box.y}px)`,
+          background: 'rgba(48, 176, 199, 0.22)',
+          boxSizing: 'border-box',
+          pointerEvents: 'none',
+          display: 'flex',
+          alignItems: flip ? 'flex-start' : 'flex-end',
+          justifyContent: 'center'
+        },
+        labelStyle: {
+          color: 'rgba(255, 255, 255, 0.85)',
+          fontSize: '13px',
+          fontFamily: '\'SkyFont\', sans-serif',
+          padding: '4px',
+          whiteSpace: 'nowrap',
+          transform: flip ? 'rotate(180deg)' : 'none'
+        }
+      }
+    },
     fovYRad () {
       const canvas = this.$stel.canvas
       const fov = this.$store.state.stel.fov
@@ -262,7 +347,7 @@ export default {
       const fovYCur = this.fovYRad()
       const { ra, dec } = this.center
       const a = this.project(ra, dec)
-      if (!a) { this.drawn = []; return }
+      if (!a) { this.drawn = []; this.cropBox = null; return }
       // 锚点处北向的屏幕角：往北挪一点再投影
       const n = this.project(ra, Math.min(dec + 0.01, 90))
       const north = n ? Math.atan2(n[1] - a[1], n[0] - a[0]) * 180 / Math.PI + 90 : 0
@@ -300,23 +385,31 @@ export default {
         const kind = t.state === 'slot' ? 'slot' : (t.enabled ? 'enabled' : 'disabled')
         const color = kind === 'disabled' ? this.colors.disabled : (t.state === 'warn' ? this.colors.warn : this.colors.normal)
         const sel = t.state === 'selected'
+        // 不对齐：这格的框朝自己的本地北向转（天球位置角都等于 gridPa），相对网格差一个经线汇聚角
+        let rot = this.rotation
+        if (!this.aligned) {
+          const tn = this.project(raH, Math.min(decD + 0.01, 90))
+          if (tn && (tn[0] !== p[0] || tn[1] !== p[1])) {
+            rot += tileGridRotation(Math.atan2(tn[1] - p[1], tn[0] - p[0]) * 180 / Math.PI + 90, north)
+          }
+        }
         if (kind !== 'slot') {
-          const r = this.rotation * D2R
+          const r = rot * D2R
           for (const [cx, cy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
             const x = p[0] + (cx * tileW / 2) * Math.cos(r) - (cy * tileH / 2) * Math.sin(r)
             const y = p[1] + (cx * tileW / 2) * Math.sin(r) + (cy * tileH / 2) * Math.cos(r)
             minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y)
           }
         }
-        let border; let background
+        let stroke; let background
         if (kind === 'slot') {
-          border = '1px dashed rgba(255, 255, 255, 0.35)'
+          stroke = { color: 'rgba(255, 255, 255, 0.35)', width: 1, dash: '4 3', radius: 8 }
           background = 'rgba(255, 255, 255, 0.04)'
         } else if (kind === 'disabled') {
-          border = `1px dashed ${color}`
+          stroke = { color, width: 1, dash: '4 3', radius: 0 }
           background = 'rgba(255, 63, 63, 0.04)'
         } else {
-          border = `${sel ? 2 : 1}px ${sel ? 'solid' : 'dashed'} ${color}`
+          stroke = { color, width: sel ? 2 : 1, dash: sel ? 'none' : '4 3', radius: 0 }
           background = t.state === 'warn' ? 'rgba(255, 214, 10, 0.07)' : 'rgba(244, 129, 35, 0.05)'
         }
         const inset = kind === 'slot' ? 6 : 0
@@ -326,8 +419,13 @@ export default {
           state: t.state,
           label: t.label,
           color,
-          rotation: this.rotation,
+          rotation: rot,
+          x: p[0],
+          y: p[1],
           w: tileW,
+          bw: tileW - 2 * inset,
+          bh: tileH - 2 * inset,
+          stroke,
           h: tileH,
           ra: raH,
           dec: decD,
@@ -339,8 +437,7 @@ export default {
             top: p[1] + 'px',
             width: (tileW - 2 * inset) + 'px',
             height: (tileH - 2 * inset) + 'px',
-            transform: `translate(-50%, -50%) rotate(${this.rotation}deg) translateZ(0)`,
-            border,
+            transform: `translate(-50%, -50%) rotate(${rot}deg) translateZ(0)`,
             borderRadius: kind === 'slot' ? '8px' : '0',
             background,
             boxSizing: 'border-box',
@@ -354,6 +451,7 @@ export default {
         })
       }
       this.drawn = out
+      this.cropBox = this.crop && !this.aligned && !this.dragGrid ? this.cropStyle(out, a, tileW, tileH) : null
       if (this.dragGrid && Number.isFinite(minX)) {
         // 拖动中的外接框（实线），提示「整个网格在动」
         const r = this.rotation

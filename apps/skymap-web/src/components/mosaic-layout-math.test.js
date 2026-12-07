@@ -7,7 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   gridCoord, screenFromView, viewFromScreen, screenDeltaToGrid, pressMode, tileHittable,
-  fitScale, normalizeTile, TAP_MAX_MOVE, MIN_HIT_PX
+  fitScale, normalizeTile, tileGridRotation, largestCoveredRect, TAP_MAX_MOVE, MIN_HIT_PX
 } from './mosaic-layout-math'
 
 describe('gridCoord', () => {
@@ -89,5 +89,37 @@ describe('normalizeTile', () => {
     expect(normalizeTile({ col: 0, row: 0 })).toBeNull()
     expect(normalizeTile({ key: 1, col: 'x', row: 0 })).toBeNull()
     expect(normalizeTile({ key: 1, col: 0, row: 0, state: 'boom', label: 3 })).toMatchObject({ key: '1', state: 'normal', label: '3' })
+  })
+})
+
+describe('tileGridRotation', () => {
+  it('同向为 0', () => expect(tileGridRotation(30, 30)).toBe(0))
+  it('跨 ±180 归一', () => {
+    expect(tileGridRotation(-170, 170)).toBeCloseTo(20)
+    expect(tileGridRotation(170, -170)).toBeCloseTo(-20)
+  })
+})
+
+describe('largestCoveredRect', () => {
+  it('空输入', () => expect(largestCoveredRect([])).toBeNull())
+  it('单格不转 = 该格', () => {
+    const r = largestCoveredRect([{ cx: 0, cy: 0, w: 100, h: 60, rot: 0 }])
+    expect(Math.abs(r.w - 100)).toBeLessThan(3)
+    expect(Math.abs(r.h - 60)).toBeLessThan(3)
+  })
+  it('两格对齐带重叠 = 外接框', () => {
+    const r = largestCoveredRect([{ cx: 0, cy: 0, w: 100, h: 60, rot: 0 }, { cx: 90, cy: 0, w: 100, h: 60, rot: 0 }])
+    expect(Math.abs(r.w - 190)).toBeLessThan(4)
+    expect(Math.abs(r.h - 60)).toBeLessThan(4)
+    expect(Math.abs(r.x + 50)).toBeLessThan(3)
+  })
+  it('两格各歪 ±10° 时比外接框小、且仍跨两格', () => {
+    const r = largestCoveredRect([{ cx: 0, cy: 0, w: 100, h: 60, rot: 10 }, { cx: 90, cy: 0, w: 100, h: 60, rot: -10 }])
+    expect(r.h).toBeLessThan(55)
+    expect(r.w).toBeGreaterThan(120)
+  })
+  it('两格不相接时取其中一格', () => {
+    const r = largestCoveredRect([{ cx: 0, cy: 0, w: 100, h: 60, rot: 0 }, { cx: 300, cy: 0, w: 100, h: 60, rot: 0 }])
+    expect(r.w).toBeLessThan(110)
   })
 })

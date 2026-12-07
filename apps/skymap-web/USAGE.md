@@ -37,7 +37,9 @@ toggleSkyCoverage - 大视场多机位拍摄（银河拱桥、鱼眼等）的覆
   label 可选，画在下缘中点上方
   例（拱桥，广角约 60°×34°）：{ "azSpan": 240, "altMin": -16, "altMax": 90, "label": "拍摄范围" }
 showMosaicLayout - 可编辑马赛克（v1.4.0）：网格钉在天上（锚点 = 网格中心的天球坐标），格子可点可拖。与 showMosaic 互斥；只画与报手势，版面真源在宿主
-  { center?: {ra 小时, dec 度}, gridPa, fovX, fovY, overlap, cols, rows, tiles: [{ key, col, row, dx?, dy?, enabled?, label?, state? }], editing?, tileEdit?, ring?, ringRadius?, fit?, colors?: { normal, disabled, warn } }
+  { center?: {ra 小时, dec 度}, gridPa, fovX, fovY, overlap, cols, rows, tiles: [{ key, col, row, dx?, dy?, enabled?, label?, state? }], editing?, tileEdit?, ring?, ringRadius?, fit?, aligned?, crop?, colors?: { normal, disabled, warn } }
+  aligned（v1.4.1，缺省 true）= false 时格中心不变、每格框按同一个天球位置角 gridPa 画（无旋转器的实拍朝向，各格在屏幕上相差一个经线汇聚角）；
+  crop（v1.4.1，缺省 false）只在 aligned=false 时生效：画出被启用格完全盖住的最大矩形（沿网格方向）并标尺寸，只显示
   不给 center 取屏幕中心并回 mosaicMove(end)；state 为 normal / selected / warn / slot（slot = 补格虚位，只能点）；格子短边 < 44 px 不接手势
   出站：mosaicTileTap {key}、mosaicMove {center, phase: move|end}、mosaicTileLongPress {key}（tileEdit 才有）、mosaicTileMove {key, dx, dy, phase}、
         mosaicBackgroundTap {}（有 selected 格时点空白）、mosaicRotate {gridPa}（ring 圆环）、mosaicHittable {hittable}

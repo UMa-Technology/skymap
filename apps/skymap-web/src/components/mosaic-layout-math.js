@@ -87,3 +87,64 @@ export function normalizeTile (t) {
     state
   }
 }
+
+// 不对齐画法（无旋转器）：每格框相对网格的屏幕旋转 = 该格本地北向屏幕角 − 锚点北向屏幕角，归一到 (−180, 180]
+export function tileGridRotation (tileNorthDeg, anchorNorthDeg) {
+  let d = (tileNorthDeg - anchorNorthDeg) % 360
+  if (d > 180) d -= 360
+  if (d <= -180) d += 360
+  return d === 0 ? 0 : d
+}
+
+// 被一组旋转矩形的并集完全盖住的最大轴对齐矩形（裁剪范围）。rects: [{cx, cy, w, h, rot}]，
+// 网格坐标系像素、rot 为相对网格轴的度数；返回 {x, y, w, h}（左上角 + 宽高，同一坐标系），空输入返回 null。
+// 做法：并集外接框按长边 cells 格栅格化，格心落在任一矩形内记 1，再用「直方图最大矩形」求最大全 1 矩形。
+// 精度是半格，画示意范围够用
+export function largestCoveredRect (rects, cells = 160) {
+  if (!Array.isArray(rects) || rects.length === 0) return null
+  const pre = rects.map(r => {
+    const a = (r.rot || 0) * Math.PI / 180
+    return { cx: r.cx, cy: r.cy, hw: r.w / 2, hh: r.h / 2, c: Math.cos(a), s: Math.sin(a) }
+  })
+  let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity
+  for (const r of pre) {
+    const ex = Math.abs(r.hw * r.c) + Math.abs(r.hh * r.s)
+    const ey = Math.abs(r.hw * r.s) + Math.abs(r.hh * r.c)
+    minX = Math.min(minX, r.cx - ex); maxX = Math.max(maxX, r.cx + ex)
+    minY = Math.min(minY, r.cy - ey); maxY = Math.max(maxY, r.cy + ey)
+  }
+  const size = Math.max(maxX - minX, maxY - minY) / cells
+  if (!(size > 0)) return null
+  const nx = Math.max(1, Math.ceil((maxX - minX) / size))
+  const ny = Math.max(1, Math.ceil((maxY - minY) / size))
+  const heights = new Array(nx).fill(0)
+  let best = null
+  for (let j = 0; j < ny; j++) {
+    const y = minY + (j + 0.5) * size
+    for (let i = 0; i < nx; i++) {
+      const x = minX + (i + 0.5) * size
+      let hit = false
+      for (const r of pre) {
+        const dx = x - r.cx
+        const dy = y - r.cy
+        if (Math.abs(dx * r.c + dy * r.s) <= r.hw && Math.abs(-dx * r.s + dy * r.c) <= r.hh) { hit = true; break }
+      }
+      heights[i] = hit ? heights[i] + 1 : 0
+    }
+    // 这一行为底的直方图最大矩形（单调栈）
+    const stack = []
+    for (let i = 0; i <= nx; i++) {
+      const h = i < nx ? heights[i] : 0
+      let start = i
+      while (stack.length && stack[stack.length - 1][1] >= h) {
+        const [s0, h0] = stack.pop()
+        const area = h0 * (i - s0)
+        if (area > 0 && (!best || area > best.area)) best = { area, i0: s0, i1: i, j0: j - h0 + 1, j1: j + 1 }
+        start = s0
+      }
+      stack.push([start, h])
+    }
+  }
+  if (!best) return null
+  return { x: minX + best.i0 * size, y: minY + best.j0 * size, w: (best.i1 - best.i0) * size, h: (best.j1 - best.j0) * size }
+}
