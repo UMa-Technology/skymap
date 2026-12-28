@@ -722,9 +722,11 @@ static void img_map(const uv_map_t *map, const double v[2], double out[4])
 
 // A few constellations carry no illustration of their own and are drawn by a
 // neighbour's shared image (Argo Navis: Carina hosts Puppis & Vela; Ophiuchus
-// hosts Serpens — same special cases as constellation_is_pointed). If `con` is
-// such a host, return the combined selection highlight (0..1, clamped) of its
-// hosted children; 0 if con is not a host or no hosted child is highlighted.
+// hosts Serpens — same special cases as constellation_is_pointed). Other sky
+// cultures list them in the data, as the `shared_with` ids of the image (the
+// Azure Dragon spans six lunar mansions). If `con` is such a host, return the
+// combined selection highlight (0..1, clamped) of its hosted children; 0 if
+// con is not a host or no hosted child is highlighted.
 // Keyed on the children's sel_fader (not core->selection) so the shared art
 // eases smoothly in AND out with the child's selection (no blink when the
 // selection is cleared); SUMMED (not max'd) so switching directly between two
@@ -736,8 +738,19 @@ static double image_host_child_sel(const constellation_t *con)
     obj_t *module = con->obj.parent;
     constellation_t *c;
     double sum = 0.0;
+    int i;
     const bool is_car = strcmp(con->info.iau, "Car") == 0;
     const bool is_oph = strcmp(con->info.iau, "Oph") == 0;
+    if (con->info.nb_img_shared) {
+        MODULE_ITER(module, c, "constellation") {
+            if (c->sel_fader.value == 0.0) continue;
+            for (i = 0; i < con->info.nb_img_shared; i++) {
+                if (strcmp(c->info.id, con->info.img_shared[i]) == 0)
+                    sum += c->sel_fader.value;
+            }
+        }
+        return fmin(1.0, sum);
+    }
     if (!is_car && !is_oph) return 0.0;
     MODULE_ITER(module, c, "constellation") {
         const bool match = is_car ?
@@ -754,6 +767,7 @@ static int render_img(constellation_t *con, const painter_t *painter_,
 {
     uv_map_t map = {0};
     painter_t painter = *painter_;
+    int grid;
     const constellations_t *cons = (const constellations_t*)con->obj.parent;
 
     // Fade out image as we zoom in.
@@ -766,11 +780,13 @@ static int render_img(constellation_t *con, const painter_t *painter_,
     // image on even with the layer off, and every OTHER constellation's image
     // dims out (focus_fader) while one is selected. Exception: if this image is
     // the shared art of the selected constellation (Carina<-Puppis/Vela,
-    // Ophiuchus<-Serpens), keep it lit and ease it on the child's sel_fader.
+    // Ophiuchus<-Serpens, or the data's `shared_with`), keep it lit and ease it
+    // on the child's sel_fader. The faders are summed so the image neither dips
+    // when the selection moves between the host and a child, nor pops out when
+    // it moves from a child to an unrelated constellation.
     const double host_sel = image_host_child_sel(con);
-    const bool hosted = host_sel > 0.0;
-    const double sel = hosted ? host_sel : con->sel_fader.value;
-    const double focus = hosted ? 1.0 : con->focus_fader.value;
+    const double sel = fmin(1.0, con->sel_fader.value + host_sel);
+    const double focus = fmin(1.0, con->focus_fader.value + host_sel);
     const double layer = cons->images_visible.value * con->visible.value;
     double figure = fmax(0.3 * layer, 0.6 * sel);
     figure *= focus;
@@ -793,7 +809,11 @@ static int render_img(constellation_t *con, const painter_t *painter_,
     mat3_copy(con->img.mat, map.mat);
     map.map = img_map;
     painter_set_texture(&painter, PAINTER_TEX_COLOR, con->img.tex, NULL);
-    paint_quad(&painter, FRAME_ICRF, &map, 4);
+    // The texture is interpolated linearly inside each grid cell, so the cells
+    // have to stay small on the sky: with a fixed 4x4 grid an 82° wide image
+    // was drawn up to 1.4° away from its stars.
+    grid = clamp(ceil(diam / 6), 4, 16);
+    paint_quad(&painter, FRAME_ICRF, &map, grid);
     return 0;
 }
 

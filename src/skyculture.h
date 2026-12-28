@@ -58,6 +58,10 @@ typedef struct constellation_infos
         double  uv[2]; // Texture UV position.
         int     hip;   // Star HIP.
     } anchors[3];
+    // Ids of the other constellations drawn by this same image (they have no
+    // image of their own): selecting any of them lights the image up.
+    char img_shared[8][32];
+    int  nb_img_shared;
     const char *base_path;
 } constellation_infos_t;
 

@@ -138,6 +138,7 @@ int skyculture_parse_feature_json(skyculture_name_t** names_hash,
     int r, i, w, h, x, y, hip;
     const json_value *lines = NULL, *common_name = NULL, *image = NULL;
     skyculture_name_t *entry;
+    const json_value *shared = NULL, *item;
     json_value *anchors[3];
 
     r = jcon_parse(v, "{",
@@ -193,6 +194,7 @@ int skyculture_parse_feature_json(skyculture_name_t** names_hash,
                 JCON_VAL(anchors[1]),
                 JCON_VAL(anchors[2]),
             "]",
+            "?shared_with", JCON_VAL(shared),
         "}");
         if (r) goto error;
 
@@ -206,6 +208,19 @@ int skyculture_parse_feature_json(skyculture_name_t** names_hash,
             feature->anchors[i].hip = hip;
             feature->anchors[i].uv[0] = (double)x / w;
             feature->anchors[i].uv[1] = (double)y / h;
+        }
+        if (shared) {
+            if (shared->type != json_array) goto error;
+            if (shared->u.array.length > ARRAY_SIZE(feature->img_shared))
+                goto error;
+            for (i = 0; i < shared->u.array.length; i++) {
+                item = shared->u.array.values[i];
+                if (item->type != json_string) goto error;
+                if (item->u.string.length >= sizeof(feature->img_shared[0]))
+                    goto error;
+                strcpy(feature->img_shared[i], item->u.string.ptr);
+            }
+            feature->nb_img_shared = shared->u.array.length;
         }
     }
     return 0;
