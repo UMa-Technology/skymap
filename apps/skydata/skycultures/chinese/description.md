@@ -512,6 +512,16 @@ For the translation of constellations, we use the *English-Chinese Glossary of C
 
 The cultural connotations of the name cannot be explained perfectly, because thousands of years passed, the connotations behind some names are controversial. These are only possible translations. Chinese characters are ideographic characters, which leads to some completely different names having the same pronunciation. Therefore, the pinyin transliteration is provided only to make star names readable.
 
+### Illustrations
+
+Eighteen illustrations cover the Twenty-Eight Mansions. They are redrawn from the star maps painted in Han dynasty tombs (Xi'an Jiaotong University, Yintun in Luoyang, Haotan in Dingbian, Qushuhao in Jingbian) and from the Nanyang stone reliefs. They are not copies of the original paintings.
+
+Four of them span several mansions, as they do in the tombs: the Azure Dragon covers 角, 亢, 氐, 房, 心 and 尾; the Vermilion Bird covers 柳, 星, 张 and 翼; the tortoise and the two snakes cover 虚 and 危; the pair of deer covers 室 and 壁.
+
+The paintings of 井 (the Well) and 轸 (the Carriage) are damaged in the surviving star maps. These two are reconstructions, based on the *Treatise on the Celestial Offices* in the *Records of the Grand Historian* (Chinese: 史记·天官书) and on Han dynasty artefacts.
+
+This set uses flat colours and ink outlines. It borrows the brushwork of the Ming and Qing woodcut editions of the *Classic of Mountains and Seas* (Chinese: 山海经), but not their creatures.
+
 ## References
 
  - [#1]: Yi Shitong. (1981). Chinese and Western Contrast Star Chart and Catalogue 1950.0. Beijing: Science Press.
@@ -529,6 +539,10 @@ This sky culture was initially contributed by *Karrie Berglund* of Digitalis Edu
 
 Sun Shuwei [sunshuwei.hi@foxmail.com](mailto:sunshuwei.hi@foxmail.com) replenishes more than 200 Xingguans and more than 3,000 stars, based primarily on the book*Chinese and Western Contrast Star Chart and Catalogue 1950.0* by Yi Shitong, and add the description.
 
+Illustrations by the Sky-Watcher UMa R&D team.
+
 ## License
 
-CC BY-SA 4.0
+Text and data: CC BY-SA 4.0
+
+The illustrations of the Twenty-Eight Mansions are not covered by this licence.

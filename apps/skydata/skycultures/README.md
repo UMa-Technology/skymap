@@ -74,6 +74,10 @@ The main index.json file must have the following format:
           {"pos": [385, 131], "hip": 93244},
           {"pos": [397, 397], "hip": 93805}
         ],
+        // Optional, at most 8. Ids of the other constellations covered by this
+        // same image, which have no image of their own. Selecting any of them
+        // lights this image up, e.g. the Azure Dragon spans six mansions.
+        "shared_with": ["CON western Sge"],
         // Thumbnail to display e.g. when constellation is selected
         "thumbnail": "my_thumb.webp"
       },
@@ -162,6 +166,11 @@ To avoid filling the translation files with hundreds of very similar names, only
 the traditional constellation name is stored in the po files. This allows to
 dramatically reduce the amount of translations, at the expense of requiring some
 runtime logic for translating those names.
+
+The engine applies this logic to the sky cultures whose id starts with
+"chinese". `chinese` and `chinese-new` have the same lines, names and
+constellation ids and differ only in their illustrations, like `western` and
+`western-new`: a change to the data of one has to be made in the other.
 
 ## Western sky culture and latin constellation names
 

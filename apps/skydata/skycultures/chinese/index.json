@@ -7,6 +7,15 @@
     {
       "id": "CON chinese 001",
       "lines": [[20889, 20648, 20455, 20205], [21421, 20885, 20713, 20205, 18724], [21421, 21683]],
+      "image": {
+        "file": "illustrations/bi.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [418, 3418], "hip": 23607},
+          {"pos": [5456, 6897], "hip": 18957},
+          {"pos": [6552, 733], "hip": 17776}
+        ]
+      },
       "common_name": {"native": "毕宿"}
     },
     {
@@ -17,6 +26,15 @@
     {
       "id": "CON chinese 003",
       "lines": [[27989, 26727, 26311, 25930, 24436], [25930, 25336], [26727, 27366]],
+      "image": {
+        "file": "illustrations/baihu.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [7193, 2363], "hip": 22549},
+          {"pos": [5255, 7473], "hip": 24845},
+          {"pos": [925, 2639], "hip": 30419}
+        ]
+      },
       "common_name": {"native": "参宿"}
     },
     {
@@ -27,6 +45,15 @@
     {
       "id": "CON chinese 005",
       "lines": [[89341, 90496, 92041, 92855, 93864, 93506]],
+      "image": {
+        "file": "illustrations/dou.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [4976, 7456], "hip": 90074},
+          {"pos": [782, 3761], "hip": 95503},
+          {"pos": [6230, 1611], "hip": 88816}
+        ]
+      },
       "common_name": {"native": "斗宿"}
     },
     {
@@ -37,21 +64,58 @@
     {
       "id": "CON chinese 007",
       "lines": [[41822, 41909, 42806, 42911]],
+      "image": {
+        "file": "illustrations/gui.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [2571, 5543], "hip": 42911},
+          {"pos": [2916, 2356], "hip": 42806},
+          {"pos": [5564, 5601], "hip": 41822}
+        ]
+      },
       "common_name": {"native": "鬼宿"}
     },
     {
       "id": "CON chinese 008",
       "lines": [[88635, 89931, 90185, 89642]],
+      "image": {
+        "file": "illustrations/ji.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [6762, 6590], "hip": 86670},
+          {"pos": [798, 5941], "hip": 92989},
+          {"pos": [5247, 491], "hip": 88469}
+        ]
+      },
       "common_name": {"native": "箕宿"}
     },
     {
       "id": "CON chinese 009",
       "lines": [[65474, 66249]],
+      "image": {
+        "file": "illustrations/canglong.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [3336, 1397], "hip": 77070},
+          {"pos": [1522, 5655], "hip": 85696},
+          {"pos": [6037, 5607], "hip": 65109}
+        ],
+        "shared_with": ["CON chinese 011", "CON chinese 004", "CON chinese 006", "CON chinese 026", "CON chinese 024"]
+      },
       "common_name": {"native": "角宿"}
     },
     {
       "id": "CON chinese 010",
       "lines": [[35350, 34088, 32921, 32246], [32921, 30883, 30343], [30883, 31681, 34088], [31681, 32362], [30343, 29655]],
+      "image": {
+        "file": "illustrations/jing.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [7583, 3983], "hip": 28691},
+          {"pos": [1805, 6631], "hip": 35005},
+          {"pos": [1919, 1254], "hip": 35152}
+        ]
+      },
       "common_name": {"native": "井宿"}
     },
     {
@@ -62,36 +126,101 @@
     {
       "id": "CON chinese 012",
       "lines": [[4463, 3693, 3885, 3031, 3092, 2912, 3881, 4436, 5447, 5175, 5586, 6315, 6193, 5742, 5571, 5131, 4463]],
+      "image": {
+        "file": "illustrations/kui.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [6722, 1656], "hip": 1366},
+          {"pos": [4598, 7684], "hip": 4267},
+          {"pos": [1292, 1859], "hip": 8423}
+        ]
+      },
       "common_name": {"native": "奎宿"}
     },
     {
       "id": "CON chinese 013",
       "lines": [[43234, 42799, 42402, 42313, 43109, 43813, 44659, 45336]],
+      "image": {
+        "file": "illustrations/zhuque.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [1971, 7211], "hip": 56343},
+          {"pos": [7884, 3687], "hip": 39863},
+          {"pos": [2623, 746], "hip": 53954}
+        ],
+        "shared_with": ["CON chinese 027", "CON chinese 030", "CON chinese 029"]
+      },
       "common_name": {"native": "柳宿"}
     },
     {
       "id": "CON chinese 014",
       "lines": [[9884, 8903, 8832]],
+      "image": {
+        "file": "illustrations/lou.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [6708, 4766], "hip": 7981},
+          {"pos": [1449, 5000], "hip": 10732},
+          {"pos": [3607, 1240], "hip": 9621}
+        ]
+      },
       "common_name": {"native": "娄宿"}
     },
     {
       "id": "CON chinese 015",
       "lines": [[17499, 17531, 17579, 17573], [17499, 17608, 17702, 17847]],
+      "image": {
+        "file": "illustrations/mao.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [3430, 2829], "hip": 17954},
+          {"pos": [2028, 5629], "hip": 18471},
+          {"pos": [6704, 3828], "hip": 16664}
+        ]
+      },
       "common_name": {"native": "昴宿"}
     },
     {
       "id": "CON chinese 016",
       "lines": [[100064, 100345, 99572], [100345, 100881, 101123, 101027], [100345, 101027]],
+      "image": {
+        "file": "illustrations/niu.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [850, 1480], "hip": 102618},
+          {"pos": [7230, 3959], "hip": 97063},
+          {"pos": [1150, 6395], "hip": 102487}
+        ]
+      },
       "common_name": {"native": "牛宿"}
     },
     {
       "id": "CON chinese 017",
       "lines": [[102618, 103045, 102945, 102624]],
+      "image": {
+        "file": "illustrations/nv.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [6067, 747], "hip": 101692},
+          {"pos": [1219, 3087], "hip": 103981},
+          {"pos": [6804, 5950], "hip": 101345}
+        ]
+      },
       "common_name": {"native": "女宿"}
     },
     {
       "id": "CON chinese 018",
       "lines": [[113963, 113881]],
+      "image": {
+        "file": "illustrations/shibi.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [6796, 6099], "hip": 113963},
+          {"pos": [1405, 6106], "hip": 1067},
+          {"pos": [4453, 911], "hip": 116310}
+        ],
+        "shared_with": ["CON chinese 002"]
+      },
       "common_name": {"native": "室宿"}
     },
     {
@@ -127,6 +256,15 @@
     {
       "id": "CON chinese 025",
       "lines": [[12719, 13061, 13209]],
+      "image": {
+        "file": "illustrations/wei.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [2441, 1011], "hip": 13775},
+          {"pos": [7573, 2826], "hip": 11486},
+          {"pos": [1491, 5466], "hip": 14109}
+        ]
+      },
       "common_name": {"native": "胃宿"}
     },
     {
@@ -142,6 +280,16 @@
     {
       "id": "CON chinese 028",
       "lines": [[106278, 104987]],
+      "image": {
+        "file": "illustrations/xuanwu.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [6548, 1588], "hip": 104521},
+          {"pos": [571, 3309], "hip": 111062},
+          {"pos": [5442, 7612], "hip": 105761}
+        ],
+        "shared_with": ["CON chinese 023"]
+      },
       "common_name": {"native": "虚宿"}
     },
     {
@@ -157,6 +305,15 @@
     {
       "id": "CON chinese 031",
       "lines": [[61359, 60965, 59803, 59316], [59803, 60189], [60965, 61174], [59316, 59199]],
+      "image": {
+        "file": "illustrations/zhen.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [6752, 6522], "hip": 58082},
+          {"pos": [2367, 7142], "hip": 61621},
+          {"pos": [2654, 628], "hip": 61296}
+        ]
+      },
       "common_name": {"native": "轸宿"}
     },
     {
@@ -172,6 +329,15 @@
     {
       "id": "CON chinese 034",
       "lines": [[26207, 26176], [26207, 26366]],
+      "image": {
+        "file": "illustrations/zi.webp",
+        "size": [8192, 8192],
+        "anchors": [
+          {"pos": [1357, 5861], "hip": 27280},
+          {"pos": [3590, 7892], "hip": 26487},
+          {"pos": [3824, 4318], "hip": 26386}
+        ]
+      },
       "common_name": {"native": "觜宿"}
     },
     {

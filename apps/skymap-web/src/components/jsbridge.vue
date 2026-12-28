@@ -265,7 +265,7 @@ export default {
           this.$stel.core.stars.hints_visible = visible
           this.updateState()
         },
-        // 运行期切换星空文化（'western' / 'western-new' / 'chinese' / ...）。
+        // 运行期切换星空文化（'western' / 'western-new' / 'chinese' / 'chinese-new' / ...）。
         // key 必须同时是 skydata/skycultures/<key>/ 的目录名和该目录 index.json
         // 里的顶层 "id"——引擎 skycultures.c 的 assert 就是比这两者。
         // addDataSource 在引擎侧按 key 幂等（已加过直接 return），所以重复切换
