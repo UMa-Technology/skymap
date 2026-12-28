@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 — v1.5.0
+
+1. **Illustrations for the Chinese sky culture, in two sets.** `chinese` now has 18 illustrations covering the Twenty-Eight Mansions, redrawn from the star maps of Han dynasty tombs in flat colours and ink. The new sky culture `chinese-new` has the same lines, names and constellation ids with a realistic set of the same figures, like `western` and `western-new`. Its id has to start with `chinese`: that prefix is what enables the Chinese star names in the engine. Hosts select it with `setSkyCulture('chinese-new')`.
+2. **One illustration can cover several constellations.** `image` in a sky culture's `index.json` takes an optional `shared_with`, the ids (at most 8) of the other constellations drawn by the same image. Selecting any of them lights the image up. The Azure Dragon spans six mansions, the Vermilion Bird four. The two western cases (Carina with Puppis and Vela, Ophiuchus with Serpens) stay hard-coded, and moving the selection between the constellations of a shared image no longer dims it for a moment.
+3. **Wide illustrations stay on their stars.** An illustration was always drawn on a 4×4 grid, which put an 82° wide image up to 1.4° away from its stars. The grid now follows the size of the image on the sky, one cell per 6°, between 4×4 and 16×16.
+
 ## 2026-12-07 — v1.4.1
 
 1. **Mosaic panes can be drawn unaligned.** `showMosaicLayout` takes a new boolean `aligned` (default `true`, the previous behaviour). With `aligned: false` the pane centres stay on the rigid grid but every pane frame is drawn at the same sky position angle (`gridPa`), so on screen each frame turns by the meridian convergence at its own centre. This is what a camera without a rotator actually captures; near the pole the panes visibly fan out. Hit areas, labels and the selection corners follow each pane's own angle.
